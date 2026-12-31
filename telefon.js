@@ -64,7 +64,7 @@ function render(){
     h=`<div class="ph"><div class="top"><span>${J?'Mängujuht':esc(me.name)}</span><b>${J||!my?'':my.score}</b></div>`+(Date.now()-lastS>12000?'<p class="box">Ühendus telekaga katkes. Proovin uuesti.</p>':'');
     const mine=c&&c.ans===me.id,cc=J||solo?ctl(J):'';
     if(G.ph==='lobby')h+=`<h1>${J?'Sina juhid':'Oled mängus!'}</h1><p>${J?'Alusta, kui kõik nimed on telekas näha.':solo?'Kui kõik on liitunud, vajutage „Alusta mängu“.':'Ootame, kuni mängujuht alustab.'}</p>`+cc+B('role','Muuda nime või rolli','b2');
-    else if(G.ph==='board'){const can=J||G.pick===me.id||solo;h+=`<h2>${G.pick===me.id?'Sina valid küsimuse':'Valib '+pn(G.pick)}</h2>`+(can?mini():'<p>Hoia telefon käepärast.</p>')}
+    else if(G.ph==='board'){const pk=G.pl.find(p=>p.id===G.pick),can=J||G.pick===me.id||(solo&&!(pk&&pk.on));h+=`<h2>${G.pick===me.id?'Sina valid küsimuse':'Valib '+pn(G.pick)}</h2>`+(can?mini():'<p>Hoia telefon käepärast.</p>')}
     else if(G.ph==='q'){
       if(c.sub==='stake')h+=mine?`<h1>Hõbevillak!</h1><p>${esc(c.cat)}. Vastad ainult sina. Panus 5 kuni ${c.max}.</p><input id="stk" type="number" inputmode="numeric" min="5" max="${c.max}" aria-label="Panus">${B('stk','Panusta')}`:`<h2>Hõbevillak: ${pn(c.ans)} valib panuse</h2>`;
       else h+=`<p>${esc(c.cat)}, ${c.v}</p><h2>${esc(c.q)}</h2>`;

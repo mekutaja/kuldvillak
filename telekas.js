@@ -42,6 +42,8 @@ function onMsg(m){
     return}
   if(m.t==='act'){const boss=S.juht?S.juht===id:!!P(id);
     if(m.oid!==undefined&&m.oid!==stamp())return; // vajutus vana seisu peale
+    if(m.a==='pick'&&!S.juht&&S.pick!==id&&P(S.pick)&&on(P(S.pick)))return; // valib ainult see, kelle kord on
+    if(m.a==='stake'&&!S.juht&&!(S.cur&&S.cur.ans===id))return;
     if(boss||(m.a==='pick'&&S.pick===id)||(m.a==='stake'&&S.cur&&S.cur.ans===id))act(String(m.a),m.x)}
 }
 function judge(){const c=S.cur;if(S.ph!=='q'||c.sub!=='ans')return;const t=c.draft||'';c.tries=(c.tries||[]).concat([{id:c.ans,txt:t}]);c.draft='';act(isRight(t,Q().a)?'right':'wrong')}
@@ -102,6 +104,7 @@ const ANS=30000;
 const readMs=q=>1500+q.length*55;
 function arm(){clearTimeout(armT);const c=S.cur,left=ms=>Math.max(50,ms-(Date.now()-(S.ph==='fq'?S.f.t:c.t)));
   if(S.ph==='q'&&c.sub==='read'&&S.auto)armT=setTimeout(()=>act('open'),left(readMs(Q().q)));
+  if(S.ph==='q'&&c.sub==='stake'&&!S.juht)armT=setTimeout(()=>act('stake'),left(40000));
   if(S.ph==='q'&&c.sub==='open')armT=setTimeout(()=>{if(!buzzT)act('show')},left(15000));
   if(S.ph==='q'&&c.sub==='ans'&&!S.juht)armT=setTimeout(judge,left(ANS));
   if(S.ph==='fq')armT=setTimeout(()=>act('next'),left(60000))}
