@@ -35,7 +35,16 @@ function parsePack(txt){
 }
 const packText=p=>p.cats.map(c=>'#'+c.w+' '+c.n+'\n'+c.qs.map(x=>x.q+' | '+x.a).join('\n')).join('\n\n')+'\n\n#FINAAL\n'+p.fin.map(f=>[f.t,f.q,f.a].join(' | ')).join('\n')+'\n';
 const origText=()=>fetch('kysimused.txt',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()});
-const getPack=()=>{const t=load('kv-pakk',null);return t?Promise.resolve(parsePack(t)):origText().then(parsePack)};
+// Esimesed 24 teemat. Vajalik ainult seadmetele, kus mängiti enne, kui mäng hakkas nähtud küsimusi meeles pidama.
+const VANAD=["Eesti linnad", "Eesti loodus", "Eesti saared", "Eesti ajalugu", "Eesti kirjandus", "Eesti muusika", "Eesti sport", "Eesti toit", "Eesti elu", "Pealinnad", "Geograafia", "Loomad", "Inimkeha", "Teadus ja kosmos", "Film", "Maailma ajalugu", "Tehnika ja internet", "Aastavahetus ja pühad", "Lõpeta vanasõna", "Arvud", "Riikide lipud", "Raamatud ja kunst", "Sport maailmas", "Söök ja jook"];
+const getPack=()=>{const t=load('kv-pakk',null);if(!t)return origText().then(parsePack);
+  const p=parsePack(t);if(load('kv-pakk-v',1)>=2)return Promise.resolve(p);
+  return origText().then(x=>{x=parsePack(x);const has=p.cats.map(c=>c.n);x.cats.forEach(c=>{if(!VANAD.includes(c.n)&&!has.includes(c.n))p.cats.push(c)});
+    const hf=p.fin.map(f=>f.q);x.fin.forEach(f=>{if(!hf.includes(f.q))p.fin.push(f)});save('kv-pakk',packText(p));save('kv-pakk-v',2);return p}).catch(()=>p)};
+// Nähtud küsimused jäävad selle seadme mällu ka uue mängu ja uue koodi korral
+const qkey=q=>words(q).join(' ');
+let seenQ=new Set(load('kv-nahtud',[]));
+const see=q=>{seenQ.add(qkey(q));save('kv-nahtud',Array.from(seenQ))},isSeen=q=>seenQ.has(qkey(q));
 const okCat=c=>c.w!=='-'&&c.qs.filter(x=>x.q&&x.a).length>=5;
 // Vastuse kontroll: ei hooli suurtähtedest, täppidest, sõnade järjekorrast ega väikesest kirjaveast
 const NUMS=['null','uks','kaks','kolm','neli','vis','kus','seitse','kaheksa','uheksa','kumme'];

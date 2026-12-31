@@ -1,7 +1,7 @@
 'use strict';
 // Küsimuste muutmine. Salvestab sellesse seadmesse; saab saata telekasse või kopeerida GitHubi.
 function startEdit(){
-  let p;const st=()=>save('kv-pakk',packText(p)),clean=s=>s.replace(/[|\n]/g,'/');
+  let p;const st=()=>{save('kv-pakk',packText(p));save('kv-pakk-v',2)},clean=s=>s.replace(/[|\n]/g,'/');
   const draw=()=>{app.innerHTML=`<div class="ed"><h1>Muuda küsimusi</h1><p>Muudatused salvestuvad kohe sellesse seadmesse. Mängu pääseb teema, milles on 5 küsimust.</p>
   <div class="tools"><button data-e="add">Lisa teema</button><button class="b2" data-e="tv">Ava mäng</button><button class="b2" data-e="copy">Kopeeri GitHubi jaoks</button><button class="b2" data-e="orig">Taasta algsed</button></div>
   <div class="tools"><input id="rc" maxlength="5" placeholder="Mängu kood" aria-label="Mängu kood telekast" autocapitalize="characters"><button data-e="send">Saada telekasse</button></div>

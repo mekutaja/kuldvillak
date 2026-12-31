@@ -54,7 +54,7 @@ function mini(){return`<div class="mini" style="grid-template-columns:repeat(${G
 function ctl(j){const c=G.cur;if(G.ph==='q')return({read:`<div class="row">${B('open','Ava nupud kohe')}${B('show','Näita vastust','b2')}</div>`,open:B('show','Keegi ei tea, näita vastust','b2'),
     ans:j?`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`:'',check:`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`,
     done:B('next','Edasi')+(j?'':c.tr.filter(t=>t.txt&&c.out.includes(t.id)&&c.win!==t.id).map(t=>B('fix','Loe õigeks: '+(G.pl.find(p=>p.id===t.id)||{name:''}).name+' „'+t.txt+'“','b2',t.id)).join('')),stake:j?B('stake','Jäta panuseks '+c.v,'b2'):''})[c.sub];
-  if(G.ph==='fs')return B('next','Ära oota teisi, edasi','b2');if(G.ph==='fq')return j?B('next','Aeg läbi','b2'):'';
+  if(G.ph==='fs')return j?B('next','Ära oota teisi, edasi','b2'):'';if(G.ph==='fq')return j?B('next','Aeg läbi','b2'):'';
   if(G.ph==='fj')return`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`;if(G.ph==='end')return B('again','Uus mäng');
   if(G.ph==='lobby')return B('start','Alusta mängu')+`<div class="row">${B('set',G.rounds===2?'2 vooru':'1 voor','b2','rounds')}${B('set',G.auto?'Nupud avab taimer':'Nupud avab juht','b2','auto')}</div>`;return''}
 function render(){
@@ -64,7 +64,7 @@ function render(){
   else{const c=G.cur,my=G.pl.find(p=>p.id===me.id),solo=!G.juht&&!J;
     h=`<div class="ph"><div class="top"><span>${J?'Mängujuht':esc(me.name)}</span><b>${J||!my?'':my.score}</b></div>`+(Date.now()-lastS>12000?'<p class="box">Ühendus telekaga katkes. Proovin uuesti.</p>':'');
     const mine=c&&c.ans===me.id,cc=J||solo?ctl(J):'';
-    if(G.ph==='lobby')h+=`<h1>${J?'Sina juhid':'Oled mängus!'}</h1><p>${J?'Alusta, kui kõik nimed on telekas näha.':solo?'Kui kõik on liitunud, vajutage „Alusta mängu“.':'Ootame, kuni mängujuht alustab.'}</p>`+cc+B('role','Muuda nime või rolli','b2');
+    if(G.ph==='lobby')h+=`<h1>${J?'Sina juhid':'Oled mängus!'}</h1><p>${J?'Alusta, kui kõik nimed on telekas näha.':solo?'Kui kõik on liitunud, vajutage „Alusta mängu“.':'Ootame, kuni mängujuht alustab.'}</p>`+(G.note?`<p class="box">${esc(G.note)}</p>`:'')+cc+B('role','Muuda nime või rolli','b2');
     else if(G.ph==='board'){const pk=G.pl.find(p=>p.id===G.pick),can=J||G.pick===me.id||(solo&&!(pk&&pk.on));h+=`<h2>${G.pick===me.id?'Sina valid küsimuse':'Valib '+pn(G.pick)}</h2>`+(can?mini():rankL())}
     else if(G.ph==='q'){
       if(c.sub==='stake')h+=mine?`<h1>Hõbevillak!</h1><p>${esc(c.cat)}. Vastad ainult sina. Panus 5 kuni ${c.max}.</p><input id="stk" type="number" inputmode="numeric" min="5" max="${c.max}" aria-label="Panus">${B('stk','Panusta')}`:`<h2>Hõbevillak: ${pn(c.ans)} valib panuse</h2>`;
