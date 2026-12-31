@@ -1,6 +1,6 @@
 'use strict';
 // Telefon: mängija nupp või mängujuhi pult
-let G=null,pbus,me,room,ansJ={},openAt={},early=0,sent='',vib,adjOpen=false,lastVa=null,lastS=0;
+let G=null,pbus,me,room,ansJ={},openAt={},early=0,sent='',vib,adjOpen=false,lastVa=null,askT=0,lastS=0;
 function startPhone(code){
   room=code;me=load('kv-mina',null)||{id:rid(12),name:''};
   const ses=load('kv-liitus',{});me.role=ses.room===room?ses.role:null;
@@ -30,7 +30,7 @@ function connect(){
   app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a==='role'){me.role=null;save('kv-liitus',{});return joinForm()}
     if(a==='adjt'){adjOpen=!adjOpen;return render()}
-    if(a==='reset'&&b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Kindel? Vajuta uuesti';return}
+    if(a==='reset'){if(Date.now()-askT>6000){askT=Date.now();setTimeout(render,6100);return render()}askT=0;adjOpen=false}
     if(a==='stk'||a==='fstk'){const v=Number($('#stk').value);if($('#stk').value===''||isNaN(v))return toast('Kirjuta panus numbrina.');
       a==='stk'?actP('stake',v):pbus.send('p',{t:'fin',id:me.id,stake:v});return}
     if(a==='va'){const t=$('#va').value.trim();if(!t)return toast('Kirjuta vastus.');pbus.send('p',{t:'va',id:me.id,oid:G.cur.oid,txt:t,done:1});return}
@@ -80,7 +80,7 @@ function render(){
     else if(G.ph==='fj'){const id=G.f.ord[G.f.i];h+=`<p>${esc(G.f.q)}</p><div class="box ans">${esc(G.f.a)}</div><h2>${pn(id)}: ${esc(G.f.an[id]||'(vastamata)')}</h2>`+cc}
     else if(G.ph==='end'){const r=G.pl.slice().sort((a,b)=>b.score-a.score);h+=`<h1>${r[0]&&r[0].id===me.id?'Sina võitsid!':r[0]?'Võitis '+esc(r[0].name):'Mäng läbi'}</h1>`+cc}
     if((J||(solo&&!(mine&&c.sub!=='done')))&&G.ph!=='lobby'){h+=J?`<div class="row">${B('undo','Võta tagasi','b2')}${B('adjt',adjOpen?'Sulge':'Punktid ja muu','b2')}</div>`:`<p class="more">${B('adjt',adjOpen?'Sulge':'Punktid ja muu','lk')}</p>`;
-      if(adjOpen)h+=`<div>${J?'':B('undo','Võta viimane tagasi','b2')}${G.pl.map(p=>`<div class="pl ${p.on?'':'off'}"><span>${esc(p.name)}</span><span>${p.score}</span>${B('adj','−10','b2',[p.id,-10])}${B('adj','+10','b2',[p.id,10])}${p.on?'<span></span>':B('kick','Eemalda','no',p.id)}</div>`).join('')}${G.ph==='board'?B('skip','Lõpeta voor','b2'):''} ${B('reset','Alusta algusest','no')}</div>`}
+      if(adjOpen)h+=`<div>${J?'':B('undo','Võta viimane tagasi','b2')}${G.pl.map(p=>`<div class="pl ${p.on?'':'off'}"><span>${esc(p.name)}</span><span>${p.score}</span>${B('adj','−10','b2',[p.id,-10])}${B('adj','+10','b2',[p.id,10])}${p.on?'<span></span>':B('kick','Eemalda','no',p.id)}</div>`).join('')}${G.ph==='board'?B('skip','Lõpeta voor','b2'):''} ${B('reset',Date.now()-askT<6000?'Kindel? Vajuta uuesti':'Alusta algusest','no')}</div>`}
     h+='</div>'}
   paint(app,'p',h);const va=$('#va');if(va&&va!==lastVa){lastVa=va;va.focus()}
 }

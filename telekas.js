@@ -1,29 +1,39 @@
 'use strict';
 // Telekas: hoiab mängu seisu ja otsustab, kes oli kiirem
-let S,pack,bus,buzzes={},buzzT,armT,hist=[],ac;
+let beat,S,pack,bus,buzzes={},buzzT,armT,hist=[],ac;
 const RAM=`<svg class="ram" viewBox="0 0 150 120" aria-hidden="true"><g fill="#fff1d6"><circle cx="75" cy="30" r="20"/><circle cx="52" cy="36" r="17"/><circle cx="98" cy="36" r="17"/><circle cx="62" cy="22" r="14"/><circle cx="88" cy="22" r="14"/></g><path d="M52 40h46l-8 52q-15 20-30 0z" fill="#d99a1c"/><path d="M75 40h23l-8 52q-7 10-15 10z" fill="#b87a10"/><g fill="none" stroke="#f4b92f" stroke-width="13" stroke-linecap="round"><path d="M50 42C14 28 4 62 18 80s38 8 32-10-20-6-17 2"/><path d="M100 42c36-14 46 20 32 38s-38 8-32-10 20-6 17 2"/></g><g fill="#2a0512"><circle cx="65" cy="60" r="4"/><circle cx="85" cy="60" r="4"/><path d="M68 88q7 7 14 0l-7 9z"/></g></svg>`;
 function beep(f,d,ty){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
   f.forEach((x,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type=ty||'triangle';o.frequency.value=x;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)})}catch(e){}}
 const P=id=>S.players.find(p=>p.id===id);
-const fresh=(old)=>({room:old?old.room:rid(5),e:old?old.e:rid(6),n:old?old.n:0,ph:'lobby',players:old?old.players.map(p=>Object.assign({},p,{score:0})):[],juht:old?old.juht:null,juhtSeen:old?old.juhtSeen:0,rounds:old?old.rounds:2,auto:old?old.auto:true,used:old?old.used:[],at:Date.now()});
+const fresh=(old)=>({room:old?old.room:rid(5),e:old?old.e:rid(6),n:old?old.n:0,ph:'lobby',players:old?old.players.filter(on).map(p=>Object.assign({},p,{score:0})):[],juht:old?old.juht:null,juhtSeen:old?old.juhtSeen:0,rounds:old?old.rounds:2,auto:old?old.auto:true,used:old?old.used:[],at:Date.now()});
 
 function startTV(){
   const old=load('kv-seis',null);
   S=old&&Date.now()-old.at<216e5&&old.room?old:fresh();
+  S.e=rid(6); // uus tunnus igal avamisel, muidu peaksid telefonid seisu pärast värskendamist vanaks
   const fs=()=>{document.documentElement.style.fontSize=Math.min(innerWidth/80,innerHeight/45)+'px'};fs();addEventListener('resize',fs);
-  app.innerHTML='<div class="tv"><main id="m"></main><div id="ctl"></div><footer id="sc"></footer></div>';
+  app.innerHTML='<div class="tv"><main id="m"></main><div id="ctl"></div><footer><div id="sc"></div><button id="menu" class="b2">Menüü</button></footer></div><div id="dlg" hidden></div>';
   let mt;addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.remove('mouse'),3000)});
   app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;beep([1],.01);
     if(b.dataset.a==='full'){const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen||function(){}).call(r);return}
     if(b.dataset.a==='edit'){location.hash='muuda';return}
     act(b.dataset.a,b.dataset.x?JSON.parse(b.dataset.x):null)});
-  addEventListener('keydown',e=>{const bs=controls();const k=e.key===' '||e.key==='Enter'?0:e.key==='1'?0:e.key==='2'?1:-1;
+  $('#menu').onclick=()=>menu(true);$('#dlg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const a=b.dataset.m;menu(false);
+    if(a==='reset'||a==='drop')act(a);if(a==='new'){try{localStorage.removeItem('kv-seis')}catch(x){}S=null;location.reload()}};
+  addEventListener('keydown',e=>{const d=$('#dlg');if(e.key==='Escape')return menu(false);if(!d.hidden){const l=Array.from(d.querySelectorAll('button')),i=l.indexOf(document.activeElement),s=/Down|Right/.test(e.key)?1:/Up|Left/.test(e.key)?-1:0;if(s){e.preventDefault();l[(i+s+l.length)%l.length].focus()}return}
+    if(e.key==='m'||e.key==='M')return menu(true);const bs=controls();const k=e.key===' '||e.key==='Enter'?0:e.key==='1'?0:e.key==='2'?1:-1;
     if(k>=0&&bs[k]&&e.target===document.body){e.preventDefault();act(bs[k][0],bs[k][2]||null)}});
   getPack().then(p=>{pack=p;push()}).catch(()=>toast('Küsimusi ei õnnestunud laadida. Värskenda lehte.'));
-  bus=Bus(S.room,['p'],onMsg,push);
-  arm();push();setInterval(()=>{if(S.juht&&Date.now()-S.juhtSeen>20000){S.juht=null;S.cur&&(S.cur.t=Date.now());arm()}if(bus.up())sendState();draw()},3000);
+  bus=Bus(S.room,['p','s'],(m,t)=>t==='s'?rival(m):onMsg(m),push);
+  arm();push();beat=setInterval(()=>{if(S.juht&&Date.now()-S.juhtSeen>20000){S.juht=null;S.cur&&(S.cur.t=Date.now());arm()}if(bus.up())sendState();draw()},3000);
 }
-function onMsg(m){
+// Kui sama mäng avatakse teises aknas, jääb vanem aken seisma, muidu saadaksid nad telefonidele eri seise.
+const boot=Date.now();
+function rival(m){if(!m.ph||!S||m.e===S.e||!(m.bt>boot))return;bus.end();clearInterval(beat);clearTimeout(armT);clearTimeout(buzzT);S=null;app.innerHTML='<div class="tv"><div class="q"><p class="txt">Mäng on avatud teises aknas</p><button id="here">Mängi siin edasi</button></div></div>';$('#here').onclick=()=>location.reload()}
+function menu(o){const d=$('#dlg');if(!d||!S)return;d.hidden=!o;if(!o)return;const n=S.ph!=='lobby';
+  d.innerHTML=`<div class="mn"><div><h1>Menüü</h1>${n?'<button data-m="reset">Alusta algusest</button>':''}${S.ph==='q'?'<button class="b2" data-m="drop">Jäta see küsimus vahele</button>':''}<button class="b2" data-m="new">Täiesti uus mäng ja uus kood</button><button class="b2" data-m="x">Tagasi mängu</button><p>${n?'„Alusta algusest“ jätab mängijad alles, punktid lähevad nulli.':''} Uue koodi puhul skaneerivad kõik QR-koodi uuesti.</p></div><div class="qr">${qrSvg()}<p>Mängu kood</p><b>${S.room}</b></div></div>`;d.querySelector('button').focus()}
+function qrSvg(){if(!qrc){const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#'+S.room);q.make();qrc=q.createSvgTag({scalable:true,margin:0})}return qrc}
+function onMsg(m){if(!S)return;
   const id=String(m.id||'').slice(0,20);if(!id)return;const now=Date.now();
   if(m.t==='pack'){if(S.ph!=='lobby'&&S.ph!=='end')return bus.send('s',{ack:0,to:id});
     const p=parsePack(m.txt);if(p.cats.filter(okCat).length<6)return bus.send('s',{ack:0,to:id});
@@ -83,6 +93,7 @@ function act(a,x){
     else if(S.ph==='fs'){S.f.ord.forEach(i=>{if(S.f.st[i]==null)S.f.st[i]=0});S.ph='fq';S.f.t=Date.now();beep([523,659],.2)}
     else if(S.ph==='fq'){S.ph='fj';S.f.i=0}
     else return}
+  else if(a==='drop'&&S.ph==='q'){keep();S.cur=null;S.ph='board';if(S.board[S.r].every(k=>k.qs.every(q=>q.u)))nextRound()}
   else if(a==='skip'&&S.ph==='board'){keep();nextRound()}
   else if((a==='right'||a==='wrong')&&S.ph==='fj'){keep();const id=S.f.ord[S.f.i],p=P(id);if(p)p.score+=(a==='right'?1:-1)*(S.f.st[id]||0);beep(a==='right'?[659,880]:[196,147],.18);if(++S.f.i>=S.f.ord.length)end()}
   else if(a==='undo'){const h=hist.pop();if(!h)return toast('Rohkem tagasi ei saa.');const o=JSON.parse(h);
@@ -116,7 +127,7 @@ function onBuzz(id,oid,ms){const c=S.cur;if(S.ph!=='q'||c.sub!=='open'||oid!==c.
     const o=Object.keys(buzzes).sort((a,b)=>buzzes[a]-buzzes[b]);c.ans=o[0];c.ord=o.slice(0,4).map(i=>[i,Math.round(buzzes[i])]);c.sub='ans';c.draft='';c.t=Date.now();beep([880,660],.1,'square');arm();push()},450)}
 
 const on=p=>Date.now()-(p.seen||0)<12000;
-function pub(){const c=S.cur,o={e:S.e,n:++S.n,ph:S.ph,st:stamp(),juht:S.juht&&Date.now()-S.juhtSeen<15000?S.juht:S.juht&&S.ph!=='lobby'?S.juht:null,pick:S.pick,rounds:S.rounds,auto:S.auto,
+function pub(){const c=S.cur,o={bt:boot,e:S.e,n:++S.n,ph:S.ph,st:stamp(),juht:S.juht&&Date.now()-S.juhtSeen<15000?S.juht:S.juht&&S.ph!=='lobby'?S.juht:null,pick:S.pick,rounds:S.rounds,auto:S.auto,
     pl:S.players.map(p=>({id:p.id,name:p.name,score:p.score,on:on(p)}))};
   if(S.ph==='board')o.b=S.board[S.r].map(k=>({n:k.n,v:k.qs.map(q=>q.u?0:q.v)}));
   if(S.ph==='q'){const q=Q();o.cur={cat:S.board[S.r][c.c].n,v:c.v,sub:c.sub,hv:c.hv,out:c.out,ans:c.ans,oid:c.oid,el:Date.now()-c.t,max:Math.max(top_(),P(c.ans)?P(c.ans).score:0),win:c.win,tr:c.tries||[]};
@@ -138,9 +149,9 @@ let qrc='';
 function fitQ(){const q=$('.q');if(!q)return;const t=q.querySelectorAll('.txt,.a,.say');let k=1;const big=()=>q.firstElementChild.getBoundingClientRect().top<q.getBoundingClientRect().top+q.clientHeight*.03||q.scrollHeight>q.clientHeight+1||q.scrollWidth>q.clientWidth+1;
   while(big()&&k>.4){k-=.06;t.forEach(e=>{if(!e.dataset.f)e.dataset.f=parseFloat(getComputedStyle(e).fontSize)/parseFloat(getComputedStyle(document.documentElement).fontSize);e.style.fontSize=e.dataset.f*k+'rem';e.style.marginTop=e.style.marginBottom=k+'rem'})}}
 const tried=c=>(c.tries||[]).length?`<p class="say">${c.tries.slice(-3).map(t=>nm(t.id)+': '+(t.txt?'„'+esc(t.txt)+'“':'ei vastanud')+(c.out.includes(t.id)?' (vale)':' (õige)')).join(', ')}</p>`:'';
-function draw(){
+function draw(){if(!S)return;
   const c=S.cur;let h='';
-  if(S.ph==='lobby'){const url=location.href.split('#')[0]+'#'+S.room;if(!qrc){const q=qrcode(0,'M');q.addData(url);q.make();qrc=q.createSvgTag({scalable:true,margin:0})}
+  if(S.ph==='lobby'){qrSvg();
     h=`<div class="lobby"><div>${RAM}<h1>Kuldvillak</h1><p class="lead">${S.players.length||S.juht?'Mängus on:':'Skaneeri telefoniga QR-kood, kirjuta nimi ja oled mängus.'}</p><div class="who">${S.players.map(p=>`<span>${esc(p.name)}</span>`).join('')}${S.juht?'<span style="background:var(--pale)">Mängujuht olemas</span>':''}</div>
     <div class="ctl"><button data-a="start">Alusta mängu</button><button class="b2" data-a="set" data-x='"rounds"'>${S.rounds===2?'2 vooru':'1 voor'}</button><button class="b2" data-a="set" data-x='"auto"'>Nupud avab ${S.auto?'taimer':'mängujuht'}</button><button class="b2" data-a="edit">Muuda küsimusi</button><button class="b2" data-a="full">Täisekraan</button></div>
     <p>${bus.up()?(pack?pack.cats.filter(okCat).length+' teemat valmis':'Laen küsimusi…'):'Loon ühendust…'}</p></div><div class="qr">${qrc}<p style="margin-top:1rem">Mängu kood</p><b>${S.room}</b></div></div>`}
