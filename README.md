@@ -17,4 +17,4 @@ Kiiruse määrab iga telefoni enda mõõdetud reaktsiooniaeg, seega aeglasem int
 Settings → Pages → Deploy from a branch → `main`, `/ (root)` → Save.
 
 ## Tehniline
-Serverit pole vaja. Telefonid ja telekas suhtlevad avalike tasuta MQTT-vahendajate kaudu (HiveMQ, EMQX, Mosquitto). Need on avalikud, seega kasutage hüüdnimesid.
+Serverit pole vaja. Telefonid ja telekas suhtlevad avalike tasuta MQTT-vahendajate kaudu (HiveMQ, EMQX, Mosquitto, Eclipse). Need on avalikud, seega kasutage hüüdnimesid.

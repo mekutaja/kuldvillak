@@ -9,9 +9,9 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let toastT;const toast=t=>{$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',3500)};
 const shuffle=a=>{a=a.slice();for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 
-// Sõnumid käivad korraga läbi kolme tasuta avaliku vahendaja: kui üks on maas, töötavad teised.
+// Sõnumid käivad korraga läbi mitme tasuta avaliku vahendaja: kui üks on maas, töötavad teised.
 const BROKERS=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&window.TEST_BROKERS||
-  ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+  ['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 function Bus(room,topics,fn,onup){
   const base='kuldvillak-ee-7q/'+room+'/',seen={},cs=BROKERS.map(u=>{
     const c=mqtt.connect(u,{clientId:'kv'+rid(12),reconnectPeriod:2500,connectTimeout:8000,clean:true,keepalive:20});
