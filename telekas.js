@@ -134,7 +134,10 @@ function controls(){const c=S.cur,u=hist.length?[['undo','Võta tagasi']]:[];
 const btns=l=>l.map(b=>`<button class="${b[0]==='right'?'ok':b[0]==='wrong'?'no':b[0]==='undo'?'b2':''}" data-a="${b[0]}">${esc(b[1])}</button>`).join('');
 const nm=id=>P(id)?esc(P(id).name):'Lahkunud mängija';
 let qrc='';
-const tried=c=>(c.tries||[]).length?`<p class="say">${c.tries.map(t=>nm(t.id)+': '+(t.txt?'„'+esc(t.txt)+'“':'ei vastanud')+(c.out.includes(t.id)?' (vale)':' (õige)')).join(', ')}</p>`:'';
+// Pikk küsimus muutub väiksemaks, kuni kõik mahub ekraanile
+function fitQ(){const q=$('.q');if(!q)return;const t=q.querySelectorAll('.txt,.a,.say');let k=1;const big=()=>q.firstElementChild.getBoundingClientRect().top<q.getBoundingClientRect().top+q.clientHeight*.03||q.scrollHeight>q.clientHeight+1||q.scrollWidth>q.clientWidth+1;
+  while(big()&&k>.4){k-=.06;t.forEach(e=>{if(!e.dataset.f)e.dataset.f=parseFloat(getComputedStyle(e).fontSize)/parseFloat(getComputedStyle(document.documentElement).fontSize);e.style.fontSize=e.dataset.f*k+'rem';e.style.marginTop=e.style.marginBottom=k+'rem'})}}
+const tried=c=>(c.tries||[]).length?`<p class="say">${c.tries.slice(-3).map(t=>nm(t.id)+': '+(t.txt?'„'+esc(t.txt)+'“':'ei vastanud')+(c.out.includes(t.id)?' (vale)':' (õige)')).join(', ')}</p>`:'';
 function draw(){
   const c=S.cur;let h='';
   if(S.ph==='lobby'){const url=location.href.split('#')[0]+'#'+S.room;if(!qrc){const q=qrcode(0,'M');q.addData(url);q.make();qrc=q.createSvgTag({scalable:true,margin:0})}
@@ -153,5 +156,6 @@ function draw(){
   else if(S.ph==='fj'){const id=S.f.ord[S.f.i];h=`<div class="q"><p class="cat">${esc(S.fin.q)}</p><p class="a" style="margin-top:2rem">${esc(S.fin.a)}</p><p class="txt">${nm(id)}: ${esc(S.f.an[id]||'(vastamata)')}</p><p class="say">Panus ${S.f.st[id]||0}</p></div>`}
   else if(S.ph==='end'){const r=S.players.slice().sort((a,b)=>b.score-a.score);h=`<div class="q"><h1>${r[0]?esc(r[0].name)+' võitis!':'Mäng läbi'}</h1><div class="rank" style="margin-top:2rem">${r.slice(0,7).map(p=>`<div><span>${esc(p.name)}</span><span>${p.score}</span></div>`).join('')}</div></div>`}
   paint($('#m'),'m',h);paint($('#ctl'),'c',S.ph==='lobby'?' ':`<div class="ctl">${btns(controls())}</div>`);
+  requestAnimationFrame(fitQ);
   paint($('#sc'),'s',S.ph==='lobby'||S.ph==='end'?' ':`<div class="sc">${S.players.map(p=>`<div class="${c&&c.ans===p.id&&c.sub!=='done'?'act':S.pick===p.id&&S.ph==='board'?'pick':''} ${on(p)?'':'off'}">${esc(p.name)}<b>${p.score}</b></div>`).join('')}</div>`);
 }
