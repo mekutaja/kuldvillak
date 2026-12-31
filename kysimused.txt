@@ -1,0 +1,180 @@
+// Kuldvillaku küsimused. Muuda julgelt!
+// "# Teema" alustab uut teemat, selle all 5 rida lihtsamast raskemani: küsimus | vastus
+// "#+ Teema" = kindlasti mängus, "#- Teema" = mängust väljas, "# Teema" = juhuslik valik
+// "#FINAAL" all: teema | küsimus | vastus
+
+# Eesti linnad
+Selles linnas asub Eesti vanim ülikool | Tartu
+Seda linna kutsutakse Eesti suvepealinnaks | Pärnu
+Selles piirilinnas seisab jõe ääres Hermanni linnus | Narva
+Selle linna kaksiklinn teisel pool piiri on Valka | Valga
+Selle Kesk-Eesti linna Vallitorni kutsutakse ka Pikaks Hermanniks | Paide
+
+# Eesti loodus
+See lind on Eesti rahvuslind | Suitsupääsuke
+See sinine lill on Eesti rahvuslill | Rukkilill
+See on Eesti kõrgeim mägi | Suur Munamägi (318 m)
+See on suurim järv, mis asub tervenisti Eestis | Võrtsjärv
+See liblikas valiti Eesti rahvusliblikaks | Pääsusaba
+
+# Eesti saared
+See on Eesti suurim saar | Saaremaa
+Sellel saarel seisab Kõpu tuletorn | Hiiumaa
+Selle väikesaare naised kannavad igapäevaselt triibulist kört-seelikut | Kihnu
+Läbi selle saare sõidetakse praamilt Saaremaale | Muhu
+Sellel Liivi lahe saarel seisab Eesti vanim säilinud puukirik | Ruhnu
+
+# Eesti ajalugu
+Sel aastal kuulutati välja Eesti Vabariik | 1918
+Nii kutsutakse aega, mil Eesti liikus lauldes taas iseseisvuse poole | Laulev revolutsioon
+Selle linna nime kannab Eesti ja Nõukogude Venemaa 1920. aasta rahuleping | Tartu
+Sel kuupäeval 1991. aastal taastati Eesti iseseisvus | 20. august
+Tema oli Eesti Vabariigi esimene president | Konstantin Päts
+
+# Eesti kirjandus
+Tema kirjutas „Tõe ja õiguse“ | A. H. Tammsaare
+Tema kirjutas „Kevade“ | Oskar Luts
+See on eestlaste rahvuseepos | „Kalevipoeg“
+Naksitrallide lood kirjutas tema | Eno Raud
+Tema kirjutas ajaloolise romaani „Keisri hull“ | Jaan Kross
+
+# Eesti muusika
+Sel aastal võitis Eesti Eurovisiooni | 2001
+Tema laulis 2025. aasta Eurovisioonil „Espresso Macchiatot“ | Tommy Cash
+See helilooja kirjutas teose „Spiegel im Spiegel“ | Arvo Pärt
+Selles linnas peeti 1869. aastal esimene üldlaulupidu | Tartu
+Tema kirjutas Eesti hümni sõnad | Johann Voldemar Jannsen
+
+# Eesti sport
+Tema tuli 2019. aastal autoralli maailmameistriks | Ott Tänak
+Tema võitis 2008. aasta olümpial kettaheite kulla | Gerd Kanter
+Tema võitis 2000. aasta olümpial kümnevõistluse | Erki Nool
+Tema võitis Torino olümpial kaks suusakulda | Kristina Šmigun(-Vähi)
+Sel alal võitis Eesti naiskond Tokyo olümpial kulla | Epeevehklemine
+
+# Eesti toit
+See vorst kuulub Eesti jõululauale | Verivorst
+Glasuuritud kohupiimamaius poe külmletist | Kohuke
+Röstitud teradest ja hernest jahu, mida segatakse keefiriga | Kama
+See väike soolakala käib koos munaga leiva peale | Kilu
+Selle köögivilja poolest on tuntud Peipsi-äärsed vanausulised | Sibul
+
+# Eesti elu
+Need on Eesti lipu kolm värvi | Sinine, must ja valge
+See raha oli Eestis käibel enne eurot | Kroon
+Sel aastal võeti Eestis kasutusele euro | 2011
+See luuletaja oli 100-kroonisel rahatähel | Lydia Koidula
+See ärkamisaja tegelane oli 500-kroonisel rahatähel | Carl Robert Jakobson
+
+# Pealinnad
+Soome pealinn | Helsingi
+Kanada pealinn | Ottawa
+Türgi pealinn | Ankara
+Austraalia pealinn | Canberra
+Uus-Meremaa pealinn | Wellington
+
+# Geograafia
+See on maailma suurim ookean | Vaikne ookean
+See on pindalalt maailma suurim riik | Venemaa
+See on maailma väikseim riik | Vatikan
+Selles riigis asub Machu Picchu | Peruu
+See on maailma sügavaim järv | Baikal
+
+# Loomad
+See on kõige kiirem maismaaloom | Gepard
+See on maailma suurim loom | Sinivaal
+See on ainus imetaja, kes päriselt lendab | Nahkhiir
+See pardinokaga imetaja muneb | Nokkloom
+Nii mitu südant on kaheksajalal | Kolm
+
+# Inimkeha
+See on inimese suurim organ | Nahk
+Nii mitu hammast on täiskasvanul koos tarkusehammastega | 32
+See on inimese pikim luu | Reieluu
+See nääre toodab insuliini | Kõhunääre (pankreas)
+Selles kehaosas asub inimese väikseim luu | Kõrv (jalus)
+
+# Teadus ja kosmos
+Seda planeeti kutsutakse punaseks planeediks | Marss
+See on Päikesesüsteemi suurim planeet | Jupiter
+Selle metalli keemiline sümbol on Au | Kuld
+Tema oli esimene inimene kosmoses | Juri Gagarin
+Tema avastas penitsilliini | Alexander Fleming
+
+# Film
+Selle filmisaaga kangelane on Luke Skywalker | „Tähesõjad“
+Tema mängis Forrest Gumpi | Tom Hanks
+Selle 1969. aasta Eesti filmi peategelased on Gabriel ja Agnes | „Viimne reliikvia“
+Tema lavastas „Titanicu“ ja „Avatari“ | James Cameron
+See Eesti ja Gruusia film oli 2015. aastal Oscari nominent | „Mandariinid“
+
+# Maailma ajalugu
+See laev põrkas 1912. aastal vastu jäämäge | Titanic
+See müür langes 1989. aastal | Berliini müür
+Tema astus esimesena Kuu pinnale | Neil Armstrong
+Tema oli USA esimene president | George Washington
+Sel aastal algas Esimene maailmasõda | 1914
+
+# Tehnika ja internet
+Selle firma asutasid Steve Jobs, Steve Wozniak ja Ronald Wayne | Apple
+Eesti arendajate loodud internetikõnede programm, mille ostis Microsoft | Skype
+Selle Eesti ettevõtte varasem nimi oli Taxify | Bolt
+Nii mitu bitti on ühes baidis | 8
+Seda tähendab lühend WWW | World Wide Web
+
+# Aastavahetus ja pühad
+Selle põhjapõdra nina on punane | Rudolf
+Seda metalli valatakse vana-aastaõhtul õnne ennustamiseks | Tina
+Selles linnas laskub südaööl Times Square'i kuul | New York
+See paavsti nimi tähendab paljudes keeltes vana-aastaõhtut | Silvester
+See Vaikse ookeani saareriik jõuab uude aastasse kõige esimesena | Kiribati
+
+# Lõpeta vanasõna
+Hommik on õhtust … | targem
+Kes kannatab, see kaua … | elab
+Üheksa korda mõõda, üks kord … | lõika
+Oma silm on … | kuningas
+Kes teisele auku kaevab, see ise … | sisse kukub
+
+# Arvud
+Nii mitu päeva on liigaastas | 366
+Nii mitu mängijat on ühel võrkpallimeeskonnal korraga väljakul | 6
+Nii mitu ruutu on malelaual | 64
+Nii mitu maakonda on Eestis | 15
+Nii mitu liiget on Riigikogus | 101
+
+# Riikide lipud
+Selle riigi lipul on punane vahtraleht | Kanada
+Selle riigi lipul on punane ring valgel taustal | Jaapan
+Selle riigi lippu kutsutakse Dannebrogiks | Taani
+See on ainus riik, mille lipp ei ole nelinurkne | Nepal
+Selle riigi lipul on roheline seedripuu | Liibanon
+
+# Raamatud ja kunst
+Tema kirjutas Harry Potteri raamatud | J. K. Rowling
+Tema maalis „Mona Lisa“ | Leonardo da Vinci
+Tema kirjutas „Pipi Pikksuka“ | Astrid Lindgren
+Tema kirjutas „Romeo ja Julia“ | William Shakespeare
+Tema lõi muumitrollid | Tove Jansson
+
+# Sport maailmas
+Nii mitu rõngast on olümpiasümbolil | 5
+Tema on 100 meetri jooksu maailmarekordi omanik | Usain Bolt
+See riik võitis 2022. aasta jalgpalli MMi | Argentina
+See suur tenniseturniir peetakse murul | Wimbledon
+Nii mitu täiskilomeetrit on maratonis | 42 (täpselt 42,195)
+
+# Söök ja jook
+See riik on pitsa kodumaa | Itaalia
+See vili on guacamole põhikoostisosa | Avokaado
+Sellest kaunviljast tehakse hummust | Kikerherned
+Selle rahva köögist on pärit kimchi | Korea
+Seda krookuseõitest saadud vürtsi peetakse maailma kalleimaks | Safran
+
+#FINAAL
+Eesti loodus | See on Eesti pikim jõgi | Võhandu
+Eesti ajalugu | Selle Rootsi kuninga ajal asutati 1632. aastal Tartu ülikool | Gustav II Adolf
+Eesti sport | Tema tuli 1920. aastal esimese eestlasena olümpiavõitjaks | Alfred Neuland (tõstmine)
+Eesti sümbolid | Selle torni tipus lehvib Toompeal Eesti lipp | Pikk Hermann
+Teadus | Tema sai esimese naisena Nobeli preemia | Marie Curie
+Geograafia | See suurlinn asub korraga Euroopas ja Aasias | Istanbul
