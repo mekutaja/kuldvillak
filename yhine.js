@@ -37,6 +37,20 @@ const packText=p=>p.cats.map(c=>'#'+c.w+' '+c.n+'\n'+c.qs.map(x=>x.q+' | '+x.a).
 const origText=()=>fetch('kysimused.txt',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()});
 const getPack=()=>{const t=load('kv-pakk',null);return t?Promise.resolve(parsePack(t)):origText().then(parsePack)};
 const okCat=c=>c.w!=='-'&&c.qs.filter(x=>x.q&&x.a).length>=5;
+// Vastuse kontroll: ei hooli suurtähtedest, täppidest, sõnade järjekorrast ega väikesest kirjaveast
+const NUMS=['null','uks','kaks','kolm','neli','vis','kus','seitse','kaheksa','uheksa','kumme'];
+const words=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9а-я]+/g,' ').trim().split(' ').filter(Boolean)
+  .map(w=>/^\d$|^10$/.test(w)?NUMS[+w]:w.replace(/([a-z])\1+/g,'$1'));
+function lev(a,b){let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const same=(a,b)=>a===b||(!/\d/.test(a+b)&&NUMS.indexOf(a)<0&&NUMS.indexOf(b)<0&&lev(a,b)<=(b.length<6?0:b.length<9?1:2));
+function isRight(txt,ans){
+  const g=words(txt);if(!g.length)return false;
+  const main=ans.replace(/\([^)]*\)/g,' '),alts=[main].concat((ans.match(/\(([^)]*)\)/g)||[]).map(s=>s.slice(1,-1)));
+  const raw=main.replace(/[„“"”]/g,'').trim().split(/\s+/),up=w=>/^[A-ZÕÄÖÜŠŽ]/.test(w||'');
+  if(raw.length>1&&!/\d/.test(main)&&!/,/.test(main))alts.push(up(raw[raw.length-1])?raw[raw.length-1]:raw[0]);
+  return alts.some(a=>{const w=words(a).filter(x=>x!=='ja'&&x!=='taps'&&x!=='tapselt');if(!w.length)return false;
+    return(g.length<=w.length+3&&w.every(x=>g.some(y=>same(y,x))))||same(g.join(''),w.join(''))});
+}
 let lastHtml={};
 const paint=(el,k,h)=>{if(lastHtml[k]!==h||!el.firstChild){lastHtml[k]=h;el.innerHTML=h}};
 

@@ -5,7 +5,7 @@ Telekas on mänguväli, telefonid on kiirusnupud.
 ## Mängimine
 1. Ava mängu leht teleka või telekaga ühendatud arvuti brauseris.
 2. Skaneerige telefonidega QR-kood ja kirjutage nimi.
-3. Üks inimene võib valida „Olen mängujuht“: tema näeb vastuseid ja juhib mängu telefonist. Mängujuhita saavad edasi vajutada kõik.
+3. Üks inimene võib valida „Olen mängujuht“: tema näeb vastuseid ja juhib mängu telefonist. Mängujuhita kirjutab kiirem vajutaja vastuse telefoni ja mäng kontrollib seda ise.
 
 Kiiruse määrab iga telefoni enda mõõdetud reaktsiooniaeg, seega aeglasem internet ei sega. Liiga varane vajutus lukustab nupu üheks sekundiks.
 

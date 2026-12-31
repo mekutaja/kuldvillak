@@ -1,6 +1,6 @@
 'use strict';
 // Telefon: mängija nupp või mängujuhi pult
-let G=null,pbus,me,room,ansJ={},openAt={},early=0,sent='',vib,adjOpen=false,lastS=0;
+let G=null,pbus,me,room,ansJ={},openAt={},early=0,sent='',vib,adjOpen=false,lastVa=null,lastS=0;
 function startPhone(code){
   room=code;me=load('kv-mina',null)||{id:rid(12),name:''};
   const ses=load('kv-liitus',{});me.role=ses.room===room?ses.role:null;
@@ -8,7 +8,7 @@ function startPhone(code){
   connect();
 }
 function joinForm(note){
-  app.innerHTML=`<div class="ph"><h1>Kuldvillak</h1><p>${note||'Mäng '+esc(room)+'. Nimi ilmub telekasse, hüüdnimi sobib hästi.'}</p><label for="nm">Sinu nimi</label><input id="nm" maxlength="16" autocomplete="off" value="${esc(me.name)}"><button id="jm">Mängin kaasa</button><button class="b2" id="jj">Olen mängujuht</button><p>Mängujuht näeb oma telefonis õigeid vastuseid, juhib mängu ja ise ei vasta. Kui mängujuhti pole, saavad kõik mängijad telefonist edasi vajutada.</p></div>`;
+  app.innerHTML=`<div class="ph"><h1>Kuldvillak</h1><p>${note||'Mäng '+esc(room)+'. Nimi ilmub telekasse, hüüdnimi sobib hästi.'}</p><label for="nm">Sinu nimi</label><input id="nm" maxlength="16" autocomplete="off" value="${esc(me.name)}"><button id="jm">Mängin kaasa</button><button class="b2" id="jj">Olen mängujuht</button><p>Mängujuht näeb oma telefonis õigeid vastuseid, juhib mängu ja ise ei vasta. Mängujuhita kirjutab kiirem vajutaja vastuse telefoni ja mäng kontrollib seda ise.</p></div>`;
   const j=r=>{const n=$('#nm').value.trim();if(r==='m'&&!n){$('#nm').focus();return toast('Kirjuta oma nimi.')}
     me.name=n;me.role=r;save('kv-mina',{id:me.id,name:n});save('kv-liitus',{room,role:r});pbus?(hi(1),render()):connect()};
   $('#jm').onclick=()=>j('m');$('#jj').onclick=()=>j('j');
@@ -33,9 +33,11 @@ function connect(){
     if(a==='reset'&&b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Kindel? Vajuta uuesti';return}
     if(a==='stk'||a==='fstk'){const v=Number($('#stk').value);if($('#stk').value===''||isNaN(v))return toast('Kirjuta panus numbrina.');
       a==='stk'?actP('stake',v):pbus.send('p',{t:'fin',id:me.id,stake:v});return}
+    if(a==='va'){const t=$('#va').value.trim();if(!t)return toast('Kirjuta vastus.');pbus.send('p',{t:'va',id:me.id,oid:G.cur.oid,txt:t,done:1});return}
     if(a==='fan'){pbus.send('p',{t:'fin',id:me.id,txt:$('#fan').value,done:1});return}
     actP(a,b.dataset.x?JSON.parse(b.dataset.x):null)});
-  let ft;app.addEventListener('input',e=>{if(e.target.id==='fan'){clearTimeout(ft);ft=setTimeout(()=>pbus.send('p',{t:'fin',id:me.id,txt:e.target.value}),300)}});
+  let ft;app.addEventListener('keydown',e=>{if(e.key==='Enter'){const b={va:'va',fan:'fan',stk:null}[e.target.id];if(b)$('[data-a='+b+']').click()}});
+  app.addEventListener('input',e=>{if(e.target.id==='va'){const oid=G.cur.oid;clearTimeout(ft);ft=setTimeout(()=>G.cur&&G.cur.oid===oid&&G.cur.sub==='ans'&&pbus.send('p',{t:'va',id:me.id,oid,txt:e.target.value}),200)}if(e.target.id==='fan'){clearTimeout(ft);ft=setTimeout(()=>pbus.send('p',{t:'fin',id:me.id,txt:e.target.value}),300)}});
 }
 function buzz(){
   const c=G&&G.cur;if(!c)return;const now=performance.now();
@@ -49,8 +51,8 @@ const B=(a,t,k,x)=>`<button data-a="${a}" class="${k||''}"${x!==undefined?` data
 const pn=id=>{const p=G.pl.find(p=>p.id===id);return p?esc(p.name):'Mängija'};
 function mini(){return`<div class="mini" style="grid-template-columns:repeat(${G.b.length},1fr)" lang="et">${G.b.map(k=>`<div>${esc(k.n)}</div>`).join('')}${[0,1,2,3,4].map(i=>G.b.map((k,j)=>k.v[i]?B('pick',k.v[i],'',[j,i]):'<button disabled aria-label="Mängitud"></button>').join('')).join('')}</div>`}
 function ctl(j){const c=G.cur;if(G.ph==='q')return({read:`<div class="row">${B('open','Ava nupud kohe')}${B('show','Näita vastust','b2')}</div>`,open:B('show','Keegi ei tea, näita vastust','b2'),
-    ans:j?`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`:B('show','Vastas ära, näita vastust'),check:`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`,
-    done:B('next','Edasi'),stake:j?B('stake','Jäta panuseks '+c.v,'b2'):''})[c.sub];
+    ans:j?`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`:'',check:`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`,
+    done:B('next','Edasi')+(j?'':c.tr.filter(t=>t.txt&&c.out.includes(t.id)&&c.win!==t.id).map(t=>B('fix','Loe õigeks: '+(G.pl.find(p=>p.id===t.id)||{name:''}).name+' „'+t.txt+'“','b2',t.id)).join('')),stake:j?B('stake','Jäta panuseks '+c.v,'b2'):''})[c.sub];
   if(G.ph==='fs')return B('next','Ära oota teisi, edasi','b2');if(G.ph==='fq')return j?B('next','Aeg läbi','b2'):'';
   if(G.ph==='fj')return`<div class="row">${B('right','Õige','ok')}${B('wrong','Vale','no')}</div>`;if(G.ph==='end')return B('again','Uus mäng');
   if(G.ph==='lobby')return B('start','Alusta mängu')+`<div class="row">${B('set',G.rounds===2?'2 vooru':'1 voor','b2','rounds')}${B('set',G.auto?'Nupud avab taimer':'Nupud avab juht','b2','auto')}</div>`;return''}
@@ -67,7 +69,8 @@ function render(){
       if(c.sub==='stake')h+=mine?`<h1>Hõbevillak!</h1><p>${esc(c.cat)}. Vastad ainult sina. Panus 5 kuni ${c.max}.</p><input id="stk" type="number" inputmode="numeric" min="5" max="${c.max}" aria-label="Panus">${B('stk','Panusta')}`:`<h2>Hõbevillak: ${pn(c.ans)} valib panuse</h2>`;
       else h+=`<p>${esc(c.cat)}, ${c.v}</p><h2>${esc(c.q)}</h2>`;
       if(J&&c.sub!=='stake')h+=`<div class="box">Õige vastus<div class="ans">${esc(ansJ.st===G.st?ansJ.a:c.a||'…')}</div></div>`;else if(c.a)h+=`<div class="box ans">${esc(c.a)}</div>`;
-      if(c.sub==='ans'||c.sub==='check')h+=`<h1>${mine?'Vasta kõva häälega!':'Vastab '+pn(c.ans)}</h1>`;
+      if(c.sub==='ans'||c.sub==='check')h+=solo&&mine&&c.sub==='ans'?`<h1>Sina vastad!</h1><input id="va" maxlength="60" autocomplete="off" autocorrect="off" enterkeyhint="send" placeholder="Kirjuta vastus siia" aria-label="Sinu vastus">${B('va','Vasta')}<p>Aega on 30 sekundit. Väike kirjaviga ei loe.</p>`:`<h1>${mine?'Vasta kõva häälega!':'Vastab '+pn(c.ans)}</h1>`;
+      if(c.sub==='done')h+=`<h1>${c.win?(c.win===me.id?'Õige! +'+c.v:pn(c.win)+' sai '+c.v):'Keegi ei saanud punkte'}</h1>`;
       if(!J&&(c.sub==='read'||c.sub==='open')){const out=c.out.includes(me.id),e=performance.now()<early;
         h+=`<button id="bz" class="buzz ${out?'':e?'early':sent===c.oid?'sent':c.sub==='open'?'on':''}" ${out?'disabled':''}>${out?'Juba vastasid':e?'Liiga vara!':sent===c.oid?'Vajutatud':c.sub==='open'?'VAJUTA!':'Oota…'}</button>`}
       h+=cc}
@@ -78,5 +81,5 @@ function render(){
     if((J||solo)&&G.ph!=='lobby'){h+=`<div class="row">${B('undo','Võta tagasi','b2')}${B('adjt',adjOpen?'Sulge':'Punktid ja muu','b2')}</div>`;
       if(adjOpen)h+=`<div>${G.pl.map(p=>`<div class="pl ${p.on?'':'off'}"><span>${esc(p.name)}</span><span>${p.score}</span>${B('adj','−10','b2',[p.id,-10])}${B('adj','+10','b2',[p.id,10])}${p.on?'<span></span>':B('kick','Eemalda','no',p.id)}</div>`).join('')}${G.ph==='board'?B('skip','Lõpeta voor','b2'):''} ${B('reset','Alusta algusest','no')}</div>`}
     h+='</div>'}
-  paint(app,'p',h);
+  paint(app,'p',h);const va=$('#va');if(va&&va!==lastVa){lastVa=va;va.focus()}
 }

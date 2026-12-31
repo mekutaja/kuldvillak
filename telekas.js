@@ -21,7 +21,7 @@ function startTV(){
     if(k>=0&&bs[k]&&e.target===document.body){e.preventDefault();act(bs[k][0],bs[k][2]||null)}});
   getPack().then(p=>{pack=p;push()}).catch(()=>toast('Küsimusi ei õnnestunud laadida. Värskenda lehte.'));
   bus=Bus(S.room,['p'],onMsg,push);
-  arm();push();setInterval(()=>{if(bus.up())sendState();draw()},3000);
+  arm();push();setInterval(()=>{if(S.juht&&Date.now()-S.juhtSeen>20000){S.juht=null;S.cur&&(S.cur.t=Date.now());arm()}if(bus.up())sendState();draw()},3000);
 }
 function onMsg(m){
   const id=String(m.id||'').slice(0,20);if(!id)return;const now=Date.now();
@@ -36,6 +36,7 @@ function onMsg(m){
       if(p){const nm=String(m.name||'Mängija').trim().slice(0,16)||'Mängija';if(p.name!==nm){p.name=nm;ch=true}p.seen=now}}
     return ch||m.first?push():0}
   if(m.t==='b')return onBuzz(id,m.oid,Number(m.ms));
+  if(m.t==='va'){const c=S.cur;if(S.juht||S.ph!=='q'||c.sub!=='ans'||c.ans!==id||m.oid!==c.oid)return;c.draft=String(m.txt||'').slice(0,60);if(m.done)judge();return}
   if(m.t==='fin'&&S.f){if(S.ph==='fs'&&m.stake!=null&&S.f.ord.includes(id)&&S.f.st[id]==null){S.f.st[id]=clamp(m.stake,0,P(id)?P(id).score:0);if(S.f.ord.every(i=>S.f.st[i]!=null))act('next');else push()}
     if(S.ph==='fq'&&m.txt!=null&&S.f.ord.includes(id)){S.f.an[id]=String(m.txt).slice(0,60);if(m.done&&!S.f.dn.includes(id)){S.f.dn.push(id);if(S.f.ord.every(i=>S.f.dn.includes(i)))act('next');else push()}}
     return}
@@ -43,6 +44,7 @@ function onMsg(m){
     if(m.oid!==undefined&&m.oid!==stamp())return; // vajutus vana seisu peale
     if(boss||(m.a==='pick'&&S.pick===id)||(m.a==='stake'&&S.cur&&S.cur.ans===id))act(String(m.a),m.x)}
 }
+function judge(){const c=S.cur;if(S.ph!=='q'||c.sub!=='ans')return;const t=c.draft||'';c.tries=(c.tries||[]).concat([{id:c.ans,txt:t}]);c.draft='';act(isRight(t,Q().a)?'right':'wrong')}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Math.round(Number(v))||0));
 const stamp=()=>S.ph+(S.cur?S.cur.oid+S.cur.sub:'')+(S.f?S.f.i:'');
 const keep=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
@@ -73,6 +75,7 @@ function act(a,x){
   else if(a==='right'&&S.ph==='q'&&(c.sub==='ans'||c.sub==='check')){keep();const p=P(c.ans);if(p)p.score+=c.v;S.pick=c.ans;c.win=c.ans;c.sub='done';beep([659,880],.15)}
   else if(a==='wrong'&&S.ph==='q'&&(c.sub==='ans'||c.sub==='check')){keep();const p=P(c.ans);if(p)p.score-=c.v;c.out.push(c.ans);beep([196,147],.22,'sawtooth');
     if(c.hv||c.sub==='check'||S.players.every(p=>c.out.includes(p.id))){c.sub='done';c.win=null}else open_()}
+  else if(a==='fix'&&S.ph==='q'&&c.sub==='done'){const p=P(x);if(!p||c.win===x||!c.out.includes(x))return;keep();if(c.win&&P(c.win))P(c.win).score-=c.v;p.score+=2*c.v;c.out=c.out.filter(i=>i!==x);c.win=x;S.pick=x;beep([659,880],.15)}
   else if(a==='next'){
     if(S.ph==='q'&&c.sub==='done'){S.cur=null;S.ph='board';if(S.board[S.r].every(k=>k.qs.every(q=>q.u)))nextRound()}
     else if(S.ph==='fs'){S.f.ord.forEach(i=>{if(S.f.st[i]==null)S.f.st[i]=0});S.ph='fq';S.f.t=Date.now();beep([523,659],.2)}
@@ -95,23 +98,25 @@ function nextRound(){if(S.r+1<S.board.length){S.r++;S.pick=S.players.slice().sor
   const ord=S.players.filter(p=>p.score>0).sort((a,b)=>a.score-b.score).map(p=>p.id);if(!S.fin||!ord.length)return end();S.f={ord,st:{},an:{},dn:[],i:-1,t:Date.now()};S.ph='fs'}
 function end(){S.ph='end';beep([523,659,784,1047],.2)}
 // Taimerid
+const ANS=30000;
 const readMs=q=>1500+q.length*55;
 function arm(){clearTimeout(armT);const c=S.cur,left=ms=>Math.max(50,ms-(Date.now()-(S.ph==='fq'?S.f.t:c.t)));
   if(S.ph==='q'&&c.sub==='read'&&S.auto)armT=setTimeout(()=>act('open'),left(readMs(Q().q)));
   if(S.ph==='q'&&c.sub==='open')armT=setTimeout(()=>{if(!buzzT)act('show')},left(15000));
+  if(S.ph==='q'&&c.sub==='ans'&&!S.juht)armT=setTimeout(judge,left(ANS));
   if(S.ph==='fq')armT=setTimeout(()=>act('next'),left(60000))}
 const Q=()=>S.board[S.r][S.cur.c].qs[S.cur.i];
 // Võidab väikseim reaktsiooniaeg, mitte kiirem internet: kogume 450 ms kõigi vajutusi.
 function onBuzz(id,oid,ms){const c=S.cur;if(S.ph!=='q'||c.sub!=='open'||oid!==c.oid||!P(id)||c.out.includes(id)||!(ms>=0))return;
   if(buzzes[id]==null)buzzes[id]=ms;
   if(!buzzT)buzzT=setTimeout(()=>{buzzT=0;if(S.ph!=='q'||S.cur.oid!==oid||S.cur.sub!=='open')return;
-    const o=Object.keys(buzzes).sort((a,b)=>buzzes[a]-buzzes[b]);c.ans=o[0];c.ord=o.slice(0,4).map(i=>[i,Math.round(buzzes[i])]);c.sub='ans';c.t=Date.now();beep([880,660],.1,'square');arm();push()},450)}
+    const o=Object.keys(buzzes).sort((a,b)=>buzzes[a]-buzzes[b]);c.ans=o[0];c.ord=o.slice(0,4).map(i=>[i,Math.round(buzzes[i])]);c.sub='ans';c.draft='';c.t=Date.now();beep([880,660],.1,'square');arm();push()},450)}
 
 const on=p=>Date.now()-(p.seen||0)<12000;
 function pub(){const c=S.cur,o={e:S.e,n:++S.n,ph:S.ph,st:stamp(),juht:S.juht&&Date.now()-S.juhtSeen<15000?S.juht:S.juht&&S.ph!=='lobby'?S.juht:null,pick:S.pick,rounds:S.rounds,auto:S.auto,
     pl:S.players.map(p=>({id:p.id,name:p.name,score:p.score,on:on(p)}))};
   if(S.ph==='board')o.b=S.board[S.r].map(k=>({n:k.n,v:k.qs.map(q=>q.u?0:q.v)}));
-  if(S.ph==='q'){const q=Q();o.cur={cat:S.board[S.r][c.c].n,v:c.v,sub:c.sub,hv:c.hv,out:c.out,ans:c.ans,oid:c.oid,el:Date.now()-c.t,max:Math.max(top_(),P(c.ans)?P(c.ans).score:0),win:c.win};
+  if(S.ph==='q'){const q=Q();o.cur={cat:S.board[S.r][c.c].n,v:c.v,sub:c.sub,hv:c.hv,out:c.out,ans:c.ans,oid:c.oid,el:Date.now()-c.t,max:Math.max(top_(),P(c.ans)?P(c.ans).score:0),win:c.win,tr:c.tries||[]};
     if(c.sub!=='stake')o.cur.q=q.q;if(c.sub==='done'||c.sub==='check')o.cur.a=q.a}
   if(S.f&&/^f/.test(S.ph)){o.f={t:S.fin.t,ord:S.f.ord,st:Object.keys(S.f.st),dn:S.f.dn,i:S.f.i};if(S.ph!=='fs')o.f.q=S.fin.q;if(S.ph==='fj'){o.f.a=S.fin.a;o.f.an=S.f.an}}
   return o}
@@ -126,6 +131,7 @@ function controls(){const c=S.cur,u=hist.length?[['undo','Võta tagasi']]:[];
 const btns=l=>l.map(b=>`<button class="${b[0]==='right'?'ok':b[0]==='wrong'?'no':b[0]==='undo'?'b2':''}" data-a="${b[0]}">${esc(b[1])}</button>`).join('');
 const nm=id=>P(id)?esc(P(id).name):'Lahkunud mängija';
 let qrc='';
+const tried=c=>(c.tries||[]).length?`<p class="say">${c.tries.map(t=>nm(t.id)+': '+(t.txt?'„'+esc(t.txt)+'“':'ei vastanud')+(c.out.includes(t.id)?' (vale)':' (õige)')).join(', ')}</p>`:'';
 function draw(){
   const c=S.cur;let h='';
   if(S.ph==='lobby'){const url=location.href.split('#')[0]+'#'+S.room;if(!qrc){const q=qrcode(0,'M');q.addData(url);q.make();qrc=q.createSvgTag({scalable:true,margin:0})}
@@ -136,9 +142,9 @@ function draw(){
   else if(S.ph==='q'){const q=Q();h=`<div class="q"><p class="cat">${esc(S.board[S.r][c.c].n)}, ${c.v}</p>`+
     (c.sub==='stake'?`<p class="txt">Hõbevillak!</p><p class="now">${nm(c.ans)}, vali telefonis panus</p>`:
     `<p class="txt"${q.q.length>110?' style="font-size:3.4rem"':''}>${esc(q.q)}</p>`+
-    ({read:'<p class="say">Loe küsimus läbi. Nupud on veel kinni.</p>',open:'<p class="now">Vajuta!</p><div class="bar"><i style="animation-duration:15s"></i></div>',
-      ans:`<p class="now">Vastab ${nm(c.ans)}</p>${c.ord&&!c.hv?`<p class="say">${c.ord.map(o=>nm(o[0])+' '+(o[1]/1000).toFixed(2).replace('.',',')+' s').join(', ')}</p>`:''}<div class="bar"><i style="animation-duration:12s"></i></div>`,
-      check:`<p class="a">${esc(q.a)}</p><p class="say">Kas ${nm(c.ans)} vastas õigesti?</p>`,done:`<p class="a">${esc(q.a)}</p><p class="say">${c.win?nm(c.win)+' sai '+c.v+' punkti':'Seekord jäid punktid saamata'}</p>`})[c.sub])+'</div>'}
+    ({read:'<p class="say">Loe küsimus läbi. Nupud on veel kinni.</p>',open:tried(c)+'<p class="now">Vajuta!</p><div class="bar"><i style="animation-duration:15s"></i></div>',
+      ans:`<p class="now">Vastab ${nm(c.ans)}</p>${c.ord&&!c.hv?`<p class="say">${c.ord.map(o=>nm(o[0])+' '+(o[1]/1000).toFixed(2).replace('.',',')+' s').join(', ')}</p>`:''}${S.juht?'':'<p class="say">Kirjuta vastus telefoni</p>'}<div class="bar"><i style="animation-duration:${S.juht?12:30}s"></i></div>`,
+      check:`<p class="a">${esc(q.a)}</p><p class="say">Kas ${nm(c.ans)} vastas õigesti?</p>`,done:tried(c)+`<p class="a" style="margin-top:1.5rem">${esc(q.a)}</p><p class="say">${c.win?nm(c.win)+' sai '+c.v+' punkti':'Seekord jäid punktid saamata'}</p>`})[c.sub])+'</div>'}
   else if(S.ph==='fs')h=`<div class="q"><p class="cat">Kuldvillak ehk finaal</p><p class="txt">${esc(S.fin.t)}</p><p class="now">Pange telefonis panus</p><p class="say">Ootame: ${S.f.ord.filter(i=>S.f.st[i]==null).map(nm).join(', ')||'keegi'}</p></div>`;
   else if(S.ph==='fq')h=`<div class="q"><p class="cat">${esc(S.fin.t)}</p><p class="txt">${esc(S.fin.q)}</p><p class="say">Kirjutage vastus telefoni</p><div class="bar"><i style="animation-duration:60s"></i></div></div>`;
   else if(S.ph==='fj'){const id=S.f.ord[S.f.i];h=`<div class="q"><p class="cat">${esc(S.fin.q)}</p><p class="a" style="margin-top:2rem">${esc(S.fin.a)}</p><p class="txt">${nm(id)}: ${esc(S.f.an[id]||'(vastamata)')}</p><p class="say">Panus ${S.f.st[id]||0}</p></div>`}
